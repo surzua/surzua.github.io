@@ -131,17 +131,17 @@ Antes de comparar modelos, el proyecto fija reglas matemáticas estrictas que im
 
 ### 3.1. Retornos logarítmicos y horizontes en días hábiles
 
-Los horizontes $h \in \{1, 5, 20\}$ **no** se miden en días calendario (donde fines de semana y feriados bancarios distorsionan el paso), sino en **observaciones hábiles efectivas** de la serie del BCCh. El objetivo modelado es el retorno logarítmico acumulado:
+Los horizontes $$h \in \{1, 5, 20\}$$ **no** se miden en días calendario (donde fines de semana y feriados bancarios distorsionan el paso), sino en **observaciones hábiles efectivas** de la serie del BCCh. El objetivo modelado es el retorno logarítmico acumulado:
 
 $$r_{t,h} = \ln\!\left(\frac{P_{t+h}}{P_t}\right)$$
 
-Cualquier cuantil estimado de retorno $\hat{q}_\tau(t,h)$ para $\tau \in \{0{,}10,\, 0{,}50,\, 0{,}90\}$ se traduce de vuelta a pesos chilenos de forma monótona y positiva mediante:
+Cualquier cuantil estimado de retorno $$\hat{q}_\tau(t,h)$$ para $$\tau \in \{0{,}10,\, 0{,}50,\, 0{,}90\}$$ se traduce de vuelta a pesos chilenos de forma monótona y positiva mediante:
 
 $$\hat{P}_{t+h}^{(\tau)} = P_t \cdot \exp\!\left(\hat{q}_\tau(t,h)\right)$$
 
-### 3.2. Validación *walk-forward* con embargo estricto de $h$ observaciones
+### 3.2. Validación *walk-forward* con embargo estricto de $$h$$ observaciones
 
-En finanzas, un error frecuente al evaluar horizontes multi-día ($h = 5$ o $h = 20$) es que las etiquetas de los últimos $h$ días de entrenamiento **ya contienen precios futuros** que se solapan con el inicio del bloque de validación. Para eliminar esa filtración temporal (*overlapping-label leakage*), imponemos una **hora de corte fija (`18:00 America/Santiago`)** y un **embargo explícito de $h$ observaciones** entre el periodo de desarrollo ($\le \text{2024-12-31}$) y el periodo final *holdout* ($\text{2025+}$):
+En finanzas, un error frecuente al evaluar horizontes multi-día ($$h = 5$$ o $$h = 20$$) es que las etiquetas de los últimos $$h$$ días de entrenamiento **ya contienen precios futuros** que se solapan con el inicio del bloque de validación. Para eliminar esa filtración temporal (*overlapping-label leakage*), imponemos una **hora de corte fija (`18:00 America/Santiago`)** y un **embargo explícito de $$h$$ observaciones** entre el periodo de desarrollo ($$\le \text{2024-12-31}$$) y el periodo final *holdout* ($$\text{2025+}$$):
 
 ```mermaid
 flowchart LR
@@ -155,17 +155,17 @@ flowchart LR
 
 ### 3.3. Pérdida Pinball, cruces cuantílicos y distribución explícita
 
-Para evaluar distribuciones completas y no solo la mediana, usamos la **pérdida Pinball** (*quantile loss*) en cada cuantil $\tau$:
+Para evaluar distribuciones completas y no solo la mediana, usamos la **pérdida Pinball** (*quantile loss*) en cada cuantil $$\tau$$:
 
 $$\mathcal{L}_\tau(y, \hat{q}_\tau) = \max\!\Big(\tau(y - \hat{q}_\tau),\; (\tau - 1)(y - \hat{q}_\tau)\Big)$$
 
 Dos detalles técnicos que rara vez se cuidan en dashboards públicos, y que aquí se resuelven explícitamente:
-1. **Cruces cuantílicos (*quantile crossing*):** cuando tres árboles independientes estiman $q_{10}, q_{50}, q_{90}$, ocasionalmente producen $\hat{q}_{10} > \hat{q}_{50}$. El sistema detecta, contabiliza en el manifiesto y corrige cada cruce mediante **reordenamiento monótono** (*quantile rearrangement*, Chernozhukov et al., 2010): $\tilde{q}_{10} \le \tilde{q}_{50} \le \tilde{q}_{90}$.
-2. **Tres cuantiles NO definen una probabilidad arbitraria:** si un usuario pregunta *"¿cuál es la probabilidad de que el dólar supere &#36;1.050 en 5 días?"*, interpolar linealmente entre tres cuantiles es metodológicamente inválido. Para esa función implementamos un modelo **$\text{GARCH}(1,1)$ con innovaciones Student-$t$** de colas pesadas:
+1. **Cruces cuantílicos (*quantile crossing*):** cuando tres árboles independientes estiman $$q_{10}, q_{50}, q_{90}$$, ocasionalmente producen $$\hat{q}_{10} > \hat{q}_{50}$$. El sistema detecta, contabiliza en el manifiesto y corrige cada cruce mediante **reordenamiento monótono** (*quantile rearrangement*, Chernozhukov et al., 2010): $$\tilde{q}_{10} \le \tilde{q}_{50} \le \tilde{q}_{90}$$.
+2. **Tres cuantiles NO definen una probabilidad arbitraria:** si un usuario pregunta *"¿cuál es la probabilidad de que el dólar supere &#36;1.050 en 5 días?"*, interpolar linealmente entre tres cuantiles es metodológicamente inválido. Para esa función implementamos un modelo **GARCH(1,1) con innovaciones Student-$$t$$** de colas pesadas:
 
 $$\sigma_t^2 = \omega + \alpha \varepsilon_{t-1}^2 + \beta \sigma_{t-1}^2, \qquad \varepsilon_t = \sigma_t z_t, \quad z_t \sim t_\nu$$
 
-Gracias a esa distribución paramétrica explícita, la probabilidad de superar cualquier umbral $U$ es una evaluación exacta de la función de distribución acumulada $F_{t_\nu}$, acompañada siempre de su **verificación de calibración PIT** (*Probability Integral Transform*) y **Brier Skill Score** ($\text{BSS} = 1 - \text{BS}_{\text{modelo}}/\text{BS}_{\text{benchmark}}$) para alertas de shocks $|r_{t,5}| > 2{,}0\%$.
+Gracias a esa distribución paramétrica explícita, la probabilidad de superar cualquier umbral $$U$$ es una evaluación exacta de la función de distribución acumulada $$F_{t_\nu}$$, acompañada siempre de su **verificación de calibración PIT** (*Probability Integral Transform*) y **Brier Skill Score** ($$\text{BSS} = 1 - \text{BS}_{\text{modelo}}/\text{BS}_{\text{benchmark}}$$) para alertas de shocks $$\lvert r_{t,5} \rvert > 2{,}0\%$$.
 
 ---
 
@@ -298,7 +298,7 @@ Una de las preguntas más atractivas de la ciencia de datos aplicada hoy es si u
 
 En las **Etapas 4 y 5** diseñamos el experimento con tres resguardos poco comunes:
 - **Licencias y disponibilidad real (`available_at`):** solo usamos comunicados institucionales verificados (83 eventos curados + feeds RSS de la Fed en dominio público). Jamás enviamos textos protegidos a terceros, y cuando una fuente solo entrega fecha sin hora exacta, se asigna al **corte conservador del día hábil siguiente**.
-- **Extracción estructurada + auditoría humana:** usamos `gemini-3.5-flash-lite` bajo un contrato estricto **Pydantic** (`topic`, `entities`, `direction_hypothesis`, `horizon`, `evidence_span`, `confidence`, `prompt_sha256`). Logró una tasa de extracción válida del **97,92%** (94 de 96 intentos) y una concordancia en la muestra auditada manualmente de **$\kappa = 1{,}00$** en tema y dirección.
+- **Extracción estructurada + auditoría humana:** usamos `gemini-3.5-flash-lite` bajo un contrato estricto **Pydantic** (`topic`, `entities`, `direction_hypothesis`, `horizon`, `evidence_span`, `confidence`, `prompt_sha256`). Logró una tasa de extracción válida del **97,92%** (94 de 96 intentos) y una concordancia en la muestra auditada manualmente de **$$\kappa = 1{,}00$$** en tema y dirección.
 - **Evaluación pareada con *block bootstrap*:** comparamos exactamente los mismos cortes en tres brazos —`Baseline RW`, `Financieras` y `Financieras + Texto`— estimando intervalos de confianza al 95% mediante **block bootstrap (400 réplicas)** para no asumir independencia entre horizontes solapados.
 
 <div class="article-figure">
@@ -331,8 +331,8 @@ En la **Etapa 6** incorporamos directamente desde la API oficial del BCCh:
 2. **Índice Dólar Global G6 sin CLP (`USDG_BCCH_G6`):** construido abiertamente como media geométrica ponderada (`EUR 57,6%`, `JPY 13,6%`, `GBP 11,9%`, `CAD 9,1%`, `SEK 4,2%`, `CHF 3,6%`) sobre las 6 paridades oficiales diarias `F072` del BCCh — **0% de peso en el peso chileno** (para evitar contaminación circular) y alineado al 100% con el calendario hábil chileno.
 
 El experimento reveló una lección didáctica notable que separa a los buenos modelos de los malos titulares:
-- **En modo pronóstico *ex ante*** (usando variaciones *pasadas* de cobre y dólar global conocidas al corte $t$): la ganancia frente al Random Walk es **estadísticamente indistinguible de cero** (`+0,2%` en `h=1`, `-3,0%` en `h=5`, `-0,8%` en `h=20`). Los mercados ya descuentan la información pasada casi de inmediato.
-- **En modo escenario condicional** (preguntando *"dado un movimiento simultáneo $(\Delta \text{Cobre},\, \Delta \text{USDG})$ en $[t, t+h]$, ¿cómo se desplaza la distribución condicional del USD/CLP?"*): la reducción de pérdida Pinball salta a **`+9,9%` (`h=1`), `+22,7%` (`h=5`) y `+27,3%` (`h=20`)** de forma altamente significativa (IC 95%), con un modelo **lineal cuantílico regularizado** rindiendo igual de bien que LightGBM y siendo mucho más interpretable.
+- **En modo pronóstico *ex ante*** (usando variaciones *pasadas* de cobre y dólar global conocidas al corte $$t$$): la ganancia frente al Random Walk es **estadísticamente indistinguible de cero** (`+0,2%` en `h=1`, `-3,0%` en `h=5`, `-0,8%` en `h=20`). Los mercados ya descuentan la información pasada casi de inmediato.
+- **En modo escenario condicional** (preguntando *"dado un movimiento simultáneo $$(\Delta \text{Cobre},\, \Delta \text{USDG})$$ en $$[t, t+h]$$, ¿cómo se desplaza la distribución condicional del USD/CLP?"*): la reducción de pérdida Pinball salta a **`+9,9%` (`h=1`), `+22,7%` (`h=5`) y `+27,3%` (`h=20`)** de forma altamente significativa (IC 95%), con un modelo **lineal cuantílico regularizado** rindiendo igual de bien que LightGBM y siendo mucho más interpretable.
 
 ### Bloqueo geométrico anti-extrapolación (Soporte 2D)
 
@@ -340,8 +340,8 @@ Un peligro clásico de los simuladores de escenarios es permitir que el usuario 
 
 Para impedirlo, cada consulta en el laboratorio atraviesa una **triple compuerta geométrica 2D** sobre los 2.908 episodios históricos reales:
 1. Pertenencia a la envolvente convexa (**Convex Hull**) de las observaciones históricas.
-2. **Distancia de Mahalanobis** respecto a la covarianza conjunta $(\Delta \text{Cobre},\, \Delta \text{USDG})$ (identificando el núcleo denso al 95% y el límite extremo al 99,5%).
-3. **Conteo de vecinos comparables** dentro de un radio estandarizado de $0{,}75\sigma$.
+2. **Distancia de Mahalanobis** respecto a la covarianza conjunta $$(\Delta \text{Cobre},\, \Delta \text{USDG})$$ (identificando el núcleo denso al 95% y el límite extremo al 99,5%).
+3. **Conteo de vecinos comparables** dentro de un radio estandarizado de $$0{,}75\sigma$$.
 
 Si el escenario cae fuera de soporte (< 5 vecinos o fuera del límite conjunto), **la app bloquea explícitamente la extrapolación** y sugiere el punto soportado más cercano.
 
