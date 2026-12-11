@@ -225,6 +225,16 @@ const projectData = {
     impact: 'Generación de valor comercial en sucursales remotas mediante personalización en tiempo real del pitch de ventas en CRM y mayor consistencia comunicacional.',
     stack: 'LLMs / Prompt Engineering, Speech Analytics, Google BigQuery, Salesforce CRM, Python'
   },
+  'radar-dolar': {
+    title: 'Radar de Shocks USD/CLP: Pronósticos Probabilísticos, LLMs & Escenarios 2D',
+    org: 'Open Source · github.com/surzua/radar_dolar · radar-dolar.streamlit.app',
+    domain: 'Finanzas Cuantitativas, ML & MLOps',
+    metric: '8 Etapas · Cron Diario + Ledger SHA-256 · GARCH-t BSS +2,92% · Escenarios 2D (+27,3% Pinball)',
+    problem: 'El debate público sobre el dólar en Chile mezcla referencias incompatibles (BEC vs. Dólar Observado BCCh), confunde pronósticos ex ante con escenarios condicionales y suele ocultar resultados negativos cuando modelos complejos de ML o LLMs no superan a una línea base simple.',
+    solution: 'Plataforma abierta de 8 páginas conectada a la API oficial del BCCh (F073 USD/CLP, F019 Cobre BML, paridades F072 para construir el índice Dólar Global G6 sin CLP) y feeds RSS de la Fed. Implementa validación walk-forward con embargo de h observaciones, GARCH(1,1)-t con distribución explícita, LightGBM cuantílico con control de cruces, experimento ablation LLM (Gemini + auditoría humana κ=1,00 + block bootstrap), laboratorio condicional 2D con bloqueo geométrico anti-extrapolación (Convex Hull + Mahalanobis) y MLOps diario en GitHub Actions con ledger inmutable SHA-256, compuerta de frescura (>5 días hábiles) y alertas en GitHub Issues + Telegram.',
+    impact: 'Plataforma gratuita, auditable y 100% reproducible offline (98 tests y 3 notebooks) que separa honestamente dónde hay señal real (volatilidad agrupada y escenarios condicionales dentro del soporte 2D) de dónde el Random Walk sigue imbatible, abriendo además un registro prospectivo y convocatoria comunitaria.',
+    stack: 'Python 3.11 (uv), Streamlit, Plotly, LightGBM, SciPy/GARCH-t, Pydantic, Gemini API, GitHub Actions, SHA-256 Ledgers, Pytest'
+  },
   'hiporefi-cl': {
     title: 'HipoRefi-CL: Simulador & Optimizador Hipotecario en Chile',
     org: 'Open Source · github.com/surzua/HipoRefi-CL',
@@ -921,6 +931,16 @@ function initCommandPalette() {
         action: () => openProjectModalById('itau-pitch-llm')
       },
       {
+        id: 'proj-radar-dolar',
+        category: 'projects',
+        title: 'Radar de Shocks USD/CLP: Pronósticos, LLMs & Escenarios 2D',
+        desc: 'App pública 8 etapas · GARCH-t, LightGBM, LLM Ablation, Soporte 2D y Cron SHA-256',
+        icon: '🛰️',
+        badge: 'Modal',
+        keywords: 'radar dolar usd clp banco central chile garch lightgbm llm gemini escenarios cobre usdg mlops sha256 telegram streamlit',
+        action: () => openProjectModalById('radar-dolar')
+      },
+      {
         id: 'proj-gridbreak-cl',
         category: 'projects',
         title: 'GridBreak-CL: Fragilidad Eléctrica ante Estrés Climático',
@@ -982,6 +1002,16 @@ function initCommandPalette() {
       },
 
       // 3. Articles & Quantitative Essays
+      {
+        id: 'art-radar-dolar',
+        category: 'articles',
+        title: 'Radar de Shocks USD/CLP: Pronósticos, LLMs, Escenarios 2D y MLOps',
+        desc: 'Guía completa y resultados honestos en holdout 2025–2026 · GARCH-t, Ablation LLM y Ledger SHA-256',
+        icon: '🛰️',
+        badge: lang === 'es' ? 'Leer' : (lang === 'en' ? 'Read' : 'Ler'),
+        keywords: 'articulo radar dolar usd clp banco central pronosticos garch lightgbm llm noticias ablation escenarios cobre soporte 2d mlops',
+        action: () => { window.location.href = '/articulos/radar-dolar-cl-shocks-pronosticos-escenarios/'; }
+      },
       {
         id: 'art-fondo-e',
         category: 'articles',
