@@ -4,7 +4,7 @@ title: "Radar de Shocks USD/CLP: Pronósticos Probabilísticos, LLMs, Escenarios
 subtitle: "Cómo construí una plataforma abierta y auditable sobre el dólar en Chile que separa escenarios de pronósticos, demuestra cuándo el Machine Learning y los LLMs no vencen al Random Walk, y se actualiza sola cada día hábil con registro inmutable SHA-256."
 category: "Finanzas Cuantitativas, ML & MLOps"
 domain_class: "finance"
-date: 2026-12-11
+date: 2026-12-15
 read_time: "17 min de lectura"
 permalink: /articulos/radar-dolar-cl-shocks-pronosticos-escenarios/
 ---
@@ -38,13 +38,13 @@ permalink: /articulos/radar-dolar-cl-shocks-pronosticos-escenarios/
     Cada vez que el dólar en Chile supera los &#36;1.000, el debate público se llena de certezas improvisadas: titulares que mezclan el cierre de la Bolsa Electrónica (BEC) con el dólar observado del Banco Central, "proyecciones" sin intervalos de incertidumbre y promesas de que la IA o las noticias predicen el tipo de cambio de mañana.
   </p>
   <p>
-    Para responder con evidencia a una pregunta concreta —<strong>¿qué sabemos hoy sobre los posibles movimientos del USD/CLP, y cuánto mejora esa información frente a una referencia simple?</strong>— construí <strong><a href="https://radar-dolar.streamlit.app/" target="_blank" rel="noopener noreferrer">Radar de shocks USD/CLP</a></strong>, una plataforma abierta de 8 etapas con datos oficiales del Banco Central de Chile (BCCh), 98 pruebas automatizadas y actualización diaria autónoma a costo cero. Los resultados reales en periodo <em>holdout</em> (2025–2026, cero tuning) desafían el <em>hype</em>:
+    Para responder con evidencia a una pregunta concreta —<strong>¿qué sabemos hoy sobre los posibles movimientos del USD/CLP, y cuánto mejora esa información frente a una referencia simple?</strong>— construí <strong><a href="https://radar-dolar.streamlit.app/" target="_blank" rel="noopener noreferrer">Radar de shocks USD/CLP</a></strong>, una plataforma abierta de 8 etapas (<code>v0.7.1</code>) con datos oficiales del Banco Central de Chile (BCCh), 103 pruebas automatizadas y actualización diaria autónoma a costo cero. Los resultados reales en periodo <em>holdout</em> (2025–2026, cero tuning) desafían el <em>hype</em>:
   </p>
   <ul style="margin-top: 10px; margin-bottom: 0;">
-    <li><strong>Meese–Rogoff sigue vivo:</strong> en pronóstico <em>ex ante</em> a 1 y 5 días hábiles, <strong>LightGBM cuantílico no supera al Random Walk</strong> (-0,43% y -2,21% en pérdida pinball). En cambio, un modelo estadístico parsimonioso de volatilidad —<strong>GARCH(1,1)-t</strong>— sí logra vencerlo levemente (+0,78% y +0,54%), mantiene calibrada la banda del 80% y es el <strong>único modelo con Brier Skill Score positivo (+2,92%)</strong> para alertar shocks mayores a ±2%.</li>
+    <li><strong>Meese–Rogoff sigue vivo:</strong> en pronóstico <em>ex ante</em> a 1 y 5 días hábiles, <strong>LightGBM cuantílico no supera al Random Walk</strong> (-0,44% y -2,20% en pérdida pinball). En cambio, un modelo estadístico parsimonioso de volatilidad —<strong>GARCH(1,1)-t</strong>— sí logra vencerlo levemente (+0,78% y +0,53%), mantiene calibrada la banda del 80% y es el <strong>único modelo con Brier Skill Score positivo (+2,89%)</strong> para alertar shocks mayores a ±2%.</li>
     <li><strong>¿Aportan las noticias procesadas con LLMs?</strong> A pesar de lograr una concordancia perfecta en auditoría humana ($\kappa = 1{,}00$) con <code>gemini-3.5-flash-lite</code>, agregar texto estructurado <strong>no produce mejoras concluyentes</strong> a 1 ni 5 días y <strong>empeora significativamente a 20 días</strong> (IC 95% por <em>block bootstrap</em>). Además, un LLM puede tener memoria de eventos pasados: por eso congelamos un <strong>ledger prospectivo con SHA-256</strong> para evaluar solo el futuro.</li>
-    <li><strong>La gran distinción (Pronóstico ≠ Escenario Condicional):</strong> el cobre refinado BML y un índice abierto de Dólar Global G6 (sin CLP) <em>rezagados</em> tampoco le ganan al Random Walk. Pero en modo <strong>escenario condicional</strong> (<em>"si el cobre cae X% y el dólar global sube Y%"</em>), reducen la pérdida pinball en <strong>+9,9% (h=1), +22,7% (h=5) y +27,3% (h=20)</strong>, protegidos por una frontera geométrica 2D que bloquea cualquier extrapolación fantasiosa.</li>
-    <li><strong>MLOps auditable a costo cero:</strong> un cron en GitHub Actions ingesta el BCCh cada día hábil, congela cada pronóstico emitido en un ledger inmutable SHA-256, alerta por GitHub Issue y Telegram ante fallos, y <strong>desactiva automáticamente los pronósticos vigentes</strong> si los datos superan 5 días hábiles de antigüedad.</li>
+    <li><strong>La gran distinción (Pronóstico ≠ Escenario Condicional):</strong> el cobre refinado BML y un índice abierto de Dólar Global G6 (sin CLP) <em>rezagados</em> tampoco le ganan al Random Walk. Pero en modo <strong>escenario condicional</strong> (<em>"si el cobre cae X% y el dólar global sube Y%"</em>), reducen la pérdida pinball en <strong>+10,0% (h=1), +22,7% (h=5) y +27,4% (h=20)</strong>, protegidos por una frontera geométrica 2D que bloquea cualquier extrapolación fantasiosa.</li>
+    <li><strong>MLOps auditable a costo cero:</strong> un disparo externo vía <code>cron-job.org</code> (19:00 Santiago, con respaldo nocturno a las 02:17 UTC) ejecuta modo <code>daily-light</code> lunes–jueves (corte vigente, ledger SHA-256 y extracción LLM incremental con caché) y backtest completo semanal los viernes, alerta por GitHub Issue y Telegram ante fallos, y <strong>desactiva automáticamente los pronósticos vigentes</strong> si los datos superan 5 días hábiles de antigüedad.</li>
   </ul>
 </div>
 
@@ -68,7 +68,7 @@ A fines de noviembre de 2026, el tipo de cambio en Chile volvió a rozar máximo
     <img src="/assets/images/radar-dolar/fig1_historia_shocks_usdclp.png" alt="Serie histórica del Dólar Observado BCCh 2015-2026 con shocks y partición holdout" loading="lazy">
   </div>
   <div class="article-figcaption">
-    <strong>Figura 1: Dólar Observado del Banco Central de Chile (2015–2026, 2.974 observaciones hábiles).</strong><br>
+    <strong>Figura 1: Dólar Observado del Banco Central de Chile (2015–2026, 2.976 observaciones hábiles).</strong><br>
     <em>Panel Superior:</em> Evolución oficial de la serie <code>F073.TCO.PRE.Z.D</code>, hitos de intervención y shocks del corpus curado, y separación estricta entre el periodo de desarrollo (2015–2024) y el periodo <em>holdout</em> (2025–2026, congelado sin tuning). <em>Panel Inferior:</em> Retorno logarítmico a 5 observaciones hábiles con las bandas de alerta de shock (±2,0%).
   </div>
 </div>
@@ -96,7 +96,7 @@ flowchart LR
     subgraph Ops["3. Artefactos, Inmutabilidad y MLOps"]
         ART["Parquet / JSON Precalculados<br/>tournament · forecast · scenarios · ablation"]
         LED["Ledgers Append-Only (SHA-256)<br/>forecast_ledger · frozen_extractions"]
-        GHA["GitHub Actions Cron<br/>L-V 22:30 UTC + Issue + Telegram"]
+        GHA["cron-job.org 19:00 CL<br/>L–J daily-light · V full<br/>Respaldo 02:17 UTC + Telegram"]
     end
 
     subgraph UI["4. App Pública (Streamlit Cloud)"]
@@ -121,7 +121,7 @@ flowchart LR
 Cada etapa vive separada con responsabilidades limpias:
 - **`src/radar_dolar/`:** lógica pura y 100% testeable (ingesta, validación, features causales, modelos, backtests, eventos/LLM, escenarios y capa operativa `ops/`).
 - **`configs/*.toml`:** hiperparámetros, cortes de fechas, umbrales de frescura y límites de presupuesto congelados antes de evaluar.
-- **`tests/`:** 98 pruebas automatizadas (incluyendo *smoke tests* de todas las páginas Streamlit con `AppTest`), ejecutadas en cada push con `ruff` + `pytest`.
+- **`tests/`:** 103 pruebas automatizadas (incluyendo *smoke tests* de todas las páginas Streamlit con `AppTest`), ejecutadas en cada push con `ruff` + `pytest`.
 
 ---
 
@@ -171,7 +171,7 @@ Gracias a esa distribución paramétrica explícita, la probabilidad de superar 
 
 ## 4. Resultados en Holdout (2025–2026): Honestidad Frente al Hype del ML
 
-¿Qué pasó cuando congelamos todos los modelos y los sometimos al periodo *holdout* 2025–2026 (465 a 484 días hábiles reales, sin tocar ni un parámetro)?
+¿Qué pasó cuando congelamos todos los modelos y los sometimos al periodo *holdout* 2025–2026 (466 a 485 días hábiles reales, sin tocar ni un parámetro)?
 
 <div class="article-figure">
   <div class="article-figure-container">
@@ -205,8 +205,8 @@ Gracias a esa distribución paramétrica explícita, la probabilidad de superar 
         <td style="text-align: center;">&#36;4,93</td>
         <td style="text-align: center;">0,001658</td>
         <td style="text-align: center; color: var(--accent-green, #34d399); font-weight: 700;">+0,78%</td>
-        <td style="text-align: center;">82,2%</td>
-        <td style="text-align: center;">&#36;16,62</td>
+        <td style="text-align: center;">82,3%</td>
+        <td style="text-align: center;">&#36;16,63</td>
       </tr>
       <tr>
         <td style="text-align: center;">h = 1</td>
@@ -222,63 +222,63 @@ Gracias a esa distribución paramétrica explícita, la probabilidad de superar 
         <td>LightGBM Cuantílico</td>
         <td style="text-align: center;">&#36;4,97</td>
         <td style="text-align: center;">0,001678</td>
-        <td style="text-align: center; color: var(--accent-red); font-weight: 700;">-0,43%</td>
-        <td style="text-align: center;">76,2%</td>
-        <td style="text-align: center;">&#36;14,30</td>
+        <td style="text-align: center; color: var(--accent-red); font-weight: 700;">-0,44%</td>
+        <td style="text-align: center;">76,3%</td>
+        <td style="text-align: center;">&#36;14,31</td>
       </tr>
       <tr>
         <td style="text-align: center;"><strong>h = 5</strong></td>
         <td><strong>GARCH(1,1)-t</strong></td>
-        <td style="text-align: center;">&#36;10,86</td>
-        <td style="text-align: center;">0,003771</td>
-        <td style="text-align: center; color: var(--accent-green, #34d399); font-weight: 700;">+0,54%</td>
+        <td style="text-align: center;">&#36;10,84</td>
+        <td style="text-align: center;">0,003768</td>
+        <td style="text-align: center; color: var(--accent-green, #34d399); font-weight: 700;">+0,53%</td>
         <td style="text-align: center;">82,5%</td>
-        <td style="text-align: center;">&#36;37,45</td>
+        <td style="text-align: center;">&#36;37,47</td>
       </tr>
       <tr>
         <td style="text-align: center;">h = 5</td>
         <td>Nivel sin cambio (RW)</td>
-        <td style="text-align: center;">&#36;10,86</td>
-        <td style="text-align: center;">0,003792</td>
+        <td style="text-align: center;">&#36;10,84</td>
+        <td style="text-align: center;">0,003788</td>
         <td style="text-align: center;">0,00%</td>
-        <td style="text-align: center;">80,4%</td>
-        <td style="text-align: center;">&#36;36,50</td>
+        <td style="text-align: center;">80,5%</td>
+        <td style="text-align: center;">&#36;36,51</td>
       </tr>
       <tr>
         <td style="text-align: center;">h = 5</td>
         <td>LightGBM Cuantílico</td>
-        <td style="text-align: center;">&#36;11,13</td>
-        <td style="text-align: center;">0,003875</td>
-        <td style="text-align: center; color: var(--accent-red); font-weight: 700;">-2,21%</td>
+        <td style="text-align: center;">&#36;11,11</td>
+        <td style="text-align: center;">0,003871</td>
+        <td style="text-align: center; color: var(--accent-red); font-weight: 700;">-2,20%</td>
         <td style="text-align: center;">76,5%</td>
-        <td style="text-align: center;">&#36;35,45</td>
+        <td style="text-align: center;">&#36;35,48</td>
       </tr>
       <tr>
         <td style="text-align: center;"><strong>h = 20</strong></td>
         <td>LightGBM Cuantílico</td>
-        <td style="text-align: center;">&#36;21,83</td>
-        <td style="text-align: center;">0,007323</td>
-        <td style="text-align: center; color: var(--accent-green, #34d399); font-weight: 700;">+1,17%</td>
+        <td style="text-align: center;">&#36;21,85</td>
+        <td style="text-align: center;">0,007325</td>
+        <td style="text-align: center; color: var(--accent-green, #34d399); font-weight: 700;">+1,22%</td>
         <td style="text-align: center; color: var(--accent-red);">72,5%</td>
-        <td style="text-align: center;">&#36;63,75</td>
+        <td style="text-align: center;">&#36;63,80</td>
       </tr>
       <tr>
         <td style="text-align: center;">h = 20</td>
         <td>Nivel sin cambio (RW)</td>
-        <td style="text-align: center;">&#36;22,68</td>
-        <td style="text-align: center;">0,007410</td>
+        <td style="text-align: center;">&#36;22,73</td>
+        <td style="text-align: center;">0,007416</td>
         <td style="text-align: center;">0,00%</td>
-        <td style="text-align: center;">77,8%</td>
-        <td style="text-align: center;">&#36;70,47</td>
+        <td style="text-align: center;">77,9%</td>
+        <td style="text-align: center;">&#36;70,48</td>
       </tr>
       <tr>
         <td style="text-align: center;">h = 20</td>
         <td>GARCH(1,1)-t</td>
-        <td style="text-align: center;">&#36;22,68</td>
-        <td style="text-align: center;">0,007616</td>
-        <td style="text-align: center; color: var(--accent-red); font-weight: 700;">-2,77%</td>
-        <td style="text-align: center;">78,9%</td>
-        <td style="text-align: center;">&#36;76,70</td>
+        <td style="text-align: center;">&#36;22,73</td>
+        <td style="text-align: center;">0,007622</td>
+        <td style="text-align: center; color: var(--accent-red); font-weight: 700;">-2,78%</td>
+        <td style="text-align: center;">78,8%</td>
+        <td style="text-align: center;">&#36;76,72</td>
       </tr>
     </tbody>
   </table>
@@ -287,8 +287,8 @@ Gracias a esa distribución paramétrica explícita, la probabilidad de superar 
 ### Tres lecciones cuantitativas reales
 
 1. **Predecir la dirección diaria del tipo de cambio sigue siendo casi imposible:** en `h = 1` y `h = 5`, la mediana óptima sigue prácticamente pegada al precio actual (clásico resultado de *Meese y Rogoff, 1983*). Agregar árboles de decisión sobre rezagos de precios solo agrega varianza y empeora el MAE.
-2. **Donde SÍ hay señal real es en la volatilidad agrupada (*volatility clustering*):** `GARCH(1,1)-t` adapta el ancho de las bandas al régimen reciente de turbulencia. Eso explica por qué vence al Random Walk en pérdida pinball en corto plazo (`h = 1` y `h = 5`) y por qué es el **único modelo con Brier Skill Score positivo (`+2,92%`, ROC-AUC `0,572`)** al anticipar semanas de shock (`|r₅| > 2%`), mientras tanto LightGBM (`-2,35%`) como regresión logística (`-1,49%`) pierden contra la tasa histórica móvil.
-3. **La cobertura importa tanto como el error puntual:** en `h = 20`, LightGBM logra una leve ganancia en Pinball (`+1,17%`), pero estrechando demasiado sus intervalos (cobertura real de **72,5%** frente al **80%** nominal), mientras RW (`77,8%`) y GARCH (`78,9%`) permanecen bien calibrados.
+2. **Donde SÍ hay señal real es en la volatilidad agrupada (*volatility clustering*):** `GARCH(1,1)-t` adapta el ancho de las bandas al régimen reciente de turbulencia. Eso explica por qué vence al Random Walk en pérdida pinball en corto plazo (`h = 1` y `h = 5`) y por qué es el **único modelo con Brier Skill Score positivo (`+2,89%`, ROC-AUC `0,572`)** al anticipar semanas de shock (`|r₅| > 2%`), mientras tanto LightGBM (`-2,43%`) como regresión logística (`-1,62%`) pierden contra la tasa histórica móvil.
+3. **La cobertura importa tanto como el error puntual:** en `h = 20`, LightGBM logra una leve ganancia en Pinball (`+1,22%`), pero estrechando demasiado sus intervalos (cobertura real de **72,5%** frente al **80%** nominal), mientras RW (`77,9%`) y GARCH (`78,8%`) permanecen bien calibrados.
 
 ---
 
@@ -316,7 +316,7 @@ En las **Etapas 4 y 5** diseñamos el experimento con tres resguardos poco comun
     <span>⚠️</span> El Elefante en la Habitación: Conocimiento Posterior en LLMs
   </div>
   <p style="margin-bottom: 0;">
-    Incluso si un LLM mostrara una mejora espectacular en un backtest histórico de 2019–2024, <strong>eso no probaría capacidad predictiva real</strong>: un modelo preentrenado pudo haber memorizado qué ocurrió con el dólar tras un comunicado del BCCh en 2022. Por eso, la única prueba definitiva es <strong>prospectiva</strong>: hoy el proyecto ya mantiene congeladas <strong>204 extracciones selladas con SHA-256</strong> en <code>artifacts/prospective_ledger/frozen_extractions.jsonl</code> antes de que maduren los precios futuros, y abrió una convocatoria pública para que la comunidad ponga a prueba mejores fuentes y representaciones.
+    Incluso si un LLM mostrara una mejora espectacular en un backtest histórico de 2019–2024, <strong>eso no probaría capacidad predictiva real</strong>: un modelo preentrenado pudo haber memorizado qué ocurrió con el dólar tras un comunicado del BCCh en 2022. Por eso, la única prueba definitiva es <strong>prospectiva</strong>: hoy el proyecto ya mantiene congeladas <strong>208 extracciones selladas con SHA-256</strong> en <code>artifacts/prospective_ledger/frozen_extractions.jsonl</code> antes de que maduren los precios futuros, y abrió una convocatoria pública para que la comunidad ponga a prueba mejores fuentes y representaciones.
   </p>
 </div>
 
@@ -332,13 +332,13 @@ En la **Etapa 6** incorporamos directamente desde la API oficial del BCCh:
 
 El experimento reveló una lección didáctica notable que separa a los buenos modelos de los malos titulares:
 - **En modo pronóstico *ex ante*** (usando variaciones *pasadas* de cobre y dólar global conocidas al corte $$t$$): la ganancia frente al Random Walk es **estadísticamente indistinguible de cero** (`+0,2%` en `h=1`, `-3,0%` en `h=5`, `-0,8%` en `h=20`). Los mercados ya descuentan la información pasada casi de inmediato.
-- **En modo escenario condicional** (preguntando *"dado un movimiento simultáneo $$(\Delta \text{Cobre},\, \Delta \text{USDG})$$ en $$[t, t+h]$$, ¿cómo se desplaza la distribución condicional del USD/CLP?"*): la reducción de pérdida Pinball salta a **`+9,9%` (`h=1`), `+22,7%` (`h=5`) y `+27,3%` (`h=20`)** de forma altamente significativa (IC 95%), con un modelo **lineal cuantílico regularizado** rindiendo igual de bien que LightGBM y siendo mucho más interpretable.
+- **En modo escenario condicional** (preguntando *"dado un movimiento simultáneo $$(\Delta \text{Cobre},\, \Delta \text{USDG})$$ en $$[t, t+h]$$, ¿cómo se desplaza la distribución condicional del USD/CLP?"*): la reducción de pérdida Pinball salta a **`+10,0%` (`h=1`), `+22,7%` (`h=5`) y `+27,4%` (`h=20`)** de forma altamente significativa (IC 95%), con un modelo **lineal cuantílico regularizado** rindiendo igual de bien que LightGBM y siendo mucho más interpretable.
 
 ### Bloqueo geométrico anti-extrapolación (Soporte 2D)
 
 Un peligro clásico de los simuladores de escenarios es permitir que el usuario mueva un slider hasta *"Cobre +15% y Dólar Global +6% en una semana"* —una combinación que jamás ocurrió en la historia— y devolverle un número con falsa precisión.
 
-Para impedirlo, cada consulta en el laboratorio atraviesa una **triple compuerta geométrica 2D** sobre los 2.908 episodios históricos reales:
+Para impedirlo, cada consulta en el laboratorio atraviesa una **triple compuerta geométrica 2D** sobre los 2.909 episodios históricos reales:
 1. Pertenencia a la envolvente convexa (**Convex Hull**) de las observaciones históricas.
 2. **Distancia de Mahalanobis** respecto a la covarianza conjunta $$(\Delta \text{Cobre},\, \Delta \text{USDG})$$ (identificando el núcleo denso al 95% y el límite extremo al 99,5%).
 3. **Conteo de vecinos comparables** dentro de un radio estandarizado de $$0{,}75\sigma$$.
@@ -351,7 +351,7 @@ Si el escenario cae fuera de soporte (< 5 vecinos o fuera del límite conjunto),
   </div>
   <div class="article-figcaption">
     <strong>Figura 4: Soporte Estadístico 2D y Contraste entre Pronóstico Ex Ante y Escenario Condicional.</strong><br>
-    <em>Panel A:</em> Nube real de 2.908 episodios a 5 días hábiles coloreados por el retorno observado del USD/CLP, envolvente convexa (verde), elipse de Mahalanobis al 95% (celeste), un escenario válido (estrella) y un escenario bloqueado por extrapolación (cruz roja). <em>Panel B:</em> Por qué las mismas variables exógenas rezagadas no vencen al RW ex ante, pero sí explican hasta un 27–29% de la pérdida Pinball en modo escenario condicional.
+    <em>Panel A:</em> Nube real de 2.909 episodios a 5 días hábiles coloreados por el retorno observado del USD/CLP, envolvente convexa (verde), elipse de Mahalanobis al 95% (celeste), un escenario válido (estrella) y un escenario bloqueado por extrapolación (cruz roja). <em>Panel B:</em> Por qué las mismas variables exógenas rezagadas no vencen al RW ex ante, pero sí explican hasta un 27–29% de la pérdida Pinball en modo escenario condicional.
   </div>
 </div>
 
@@ -363,8 +363,8 @@ Construir modelos es solo la mitad del trabajo; la otra mitad es que **sigan sie
 
 ```mermaid
 flowchart TD
-    CRON["Cron Lunes–Viernes 22:30 UTC<br/>(~18:30–19:30 America/Santiago)"] --> ING["Ingesta BCCh + Feeds RSS Fed"]
-    ING -->|"Éxito"| MOD["Actualiza Torneo, Pronósticos y Escenarios"]
+    CRON["Trigger cron-job.org 19:00 CL<br/>(Respaldo nocturno 02:17 UTC)"] --> ING["Ingesta BCCh + Feeds RSS Fed"]
+    ING -->|"Éxito"| MOD["L–J daily-light (corte + LLM incremental)<br/>V full (Torneo, Pronósticos y Escenarios)"]
     ING -->|"Error API"| KEEP["Preserva últimos artefactos válidos<br/>(Cero sobrescritura parcial)"]
     MOD --> LED["Congela nuevas emisiones en<br/>forecast_ledger.jsonl (SHA-256)<br/>y evalúa horizontes madurados"]
     LED --> TEST["Pytest operativo + Integridad SHA-256"]
@@ -377,9 +377,9 @@ flowchart TD
 ```
 
 Cuatro garantías concretas ya operando hoy en producción:
-1. **Registro prospectivo inmutable (`forecast_ledger.jsonl`):** cada día hábil se sellan las emisiones vigentes con su `record_sha256` en formato *append-only*. Hoy ya acumula **24 emisiones congeladas** (4 ya maduradas en `h=1` contra el BCCh real y 20 en curso esperando maduración en `h=5` y `h=20`), descargables en CSV y JSONL para auditoría independiente.
+1. **Registro prospectivo inmutable (`forecast_ledger.jsonl`):** cada día hábil se sellan las emisiones vigentes con su `record_sha256` en formato *append-only*. Hoy ya acumula **48 emisiones congeladas** (12 ya maduradas en `h=1` contra el BCCh real y 36 en curso esperando maduración en `h=1, 5 y 20`), descargables en CSV y JSONL para auditoría independiente.
 2. **Compuerta de frescura automática:** si el BCCh o el pipeline fallaran durante más de **5 días hábiles**, la página de pronósticos **apaga automáticamente** las tarjetas vigentes, el abanico operativo y la calculadora de probabilidad, exhibiendo la última fecha válida y evitando mostrar estimaciones vencidas como si fueran de hoy.
-3. **Protección de cuota LLM:** el cron diario actualiza BCCh, eventos, modelos y ledger sin tocar APIs pagas; el experimento *ablation* con Gemini solo se ejecuta manualmente bajo demanda (`--include-ablation`).
+3. **Refresco `daily-light` y protección de cuota LLM:** lunes a jueves el cron opera en modo `--mode daily-light` (recalcula el corte vigente sin reescribir Parquets históricos pesados en Git y ejecuta extracción LLM incremental solo para noticias nuevas con caché y pausa de 4 s); los viernes corre el backtest completo (`--mode full`), mientras el experimento *ablation* completo (`--include-ablation`) queda bajo demanda.
 4. **Alertas reales sin pagar monitoreo:** cualquier fallo del workflow abre o actualiza un Issue etiquetado `ops-alert` y dispara un mensaje directo a **Telegram**.
 
 ---
@@ -452,14 +452,14 @@ La aplicación en [radar-dolar.streamlit.app](https://radar-dolar.streamlit.app/
 
 ### Cómo leer el abanico probabilístico en 10 segundos (Página 3)
 
-Cuando abras **3. Pronóstico**, verás una gráfica como la siguiente (generada con el corte vigente del `2026-12-10` en `&#36;1.024,18 CLP/USD`):
+Cuando abras **3. Pronóstico**, verás una gráfica como la siguiente (generada con el corte vigente del `2026-12-14` en `&#36;1.031,20 CLP/USD`):
 
 <div class="article-figure">
   <div class="article-figure-container">
-    <img src="/assets/images/radar-dolar/fig5_abanico_probabilistico_vigente.png" alt="Anatomía del abanico probabilístico vigente corte 2026-12-10" loading="lazy">
+    <img src="/assets/images/radar-dolar/fig5_abanico_probabilistico_vigente.png" alt="Anatomía del abanico probabilístico vigente corte 2026-12-14" loading="lazy">
   </div>
   <div class="article-figcaption">
-    <strong>Figura 5: Lectura rápida del abanico multi-horizonte vigente (corte 2026-12-10, referencia &#36;1.024,18 CLP/USD).</strong><br>
+    <strong>Figura 5: Lectura rápida del abanico multi-horizonte vigente (corte 2026-12-14, referencia &#36;1.031,20 CLP/USD).</strong><br>
     La línea central (<code>q50</code>) es la mediana, mientras la banda sombreada <code>[q10, q90]</code> cubre el 80% central de la distribución esperada (10% de probabilidad por debajo de <code>q10</code> y 10% por encima de <code>q90</code>). Nota cómo la incertidumbre se expande aproximadamente proporcional a $\sqrt{h}$: pasa de ±&#36;9 en 1 día hábil a más de ±&#36;42 en 20 días hábiles.
   </div>
 </div>
